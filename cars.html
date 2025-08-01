@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car Affordability Checker - Finopedia</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background-color: #f8f9fa;
+    }
+
+    header {
+      background-color: #2c3e50;
+      padding: 1rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .logo {
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    nav a:hover {
+      color: #3498db;
+    }
+
+    nav a.active {
+      color: #3498db;
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .calculator-section {
+      background-color: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      padding: 2rem;
+      margin: 2rem auto;
+      max-width: 800px;
+    }
+
+    .section-title {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 2rem;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      justify-content: center;
+    }
+
+    .form-control {
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 1rem;
+      width: 200px;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background-color: #3498db;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: #2980b9;
+    }
+
+    .btn-secondary {
+      background-color: #95a5a6;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background-color: #7f8c8d;
+    }
+
+    .message {
+      text-align: center;
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: 5px;
+    }
+
+    .text-success {
+      color: #27ae60;
+      background-color: #eafaf1;
+    }
+
+    .text-danger {
+      color: #e74c3c;
+      background-color: #fdedec;
+    }
+
+    .text-warning {
+      color: #f39c12;
+      background-color: #fef9e7;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 2rem;
+      background-color: white;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .table th, .table td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .table th {
+      background-color: #2c3e50;
+      color: white;
+    }
+
+    .table tr:hover {
+      background-color: #f8f9fa;
+    }
+
+    footer {
+      background-color: #2c3e50;
+      color: white;
+      text-align: center;
+      padding: 2rem 0;
+      margin-top: 3rem;
+    }
+
+    .footer-content {
+      max-width: 800px;
+      margin: 0 auto;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <a href="index.html" class="logo">Finopedia</a>
+        <nav>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="SIP.html">SIP</a></li>
+            <li><a href="swp.html">SWP</a></li>
+            <li><a href="fd.html">FD</a></li>
+            <li><a href="emi.html">EMI</a></li>
+            <li><a href="taxcalculator.html">Tax Calculator</a></li>
+            <li><a href="cars.html" class="active">Car Affordability</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="calculator-section">
+      <h1 class="section-title">Car Affordability Checker</h1>
+      <div class="input-group">
+        <input type="number" id="salary" class="form-control" placeholder="Enter your monthly salary (₹)">
+        <button class="btn btn-primary" onclick="checkCarAffordability()">
+          <i class="fas fa-calculator"></i> Check Affordability
+        </button>
+      </div>
+
+      <div id="maxEmi" class="message"></div>
+
+      <div class="calculator-section">
+        <h2 class="section-title">Check Any Car</h2>
+        <p class="text-center">Enter a car's name and price to check if it's affordable for you.</p>
+        <div class="input-group">
+          <input type="text" id="customCarName" class="form-control" placeholder="Car Name">
+          <input type="number" id="customCarPrice" class="form-control" placeholder="Car Price (₹)">
+          <button class="btn btn-secondary" onclick="checkCustomCar()">
+            <i class="fas fa-search"></i> Check Custom Car
+          </button>
+        </div>
+        <div id="customCarResult" class="message"></div>
+      </div>
+
+      <div id="carMessage" class="message"></div>
+
+      <div class="table-responsive">
+        <table id="carTable" class="table" style="display:none;">
+          <thead>
+            <tr>
+              <th>Car Name</th>
+              <th>Price (₹)</th>
+              <th>EMI (₹)</th>
+              <th>Min Salary Required (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="carList"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-content">
+      <p>EMI is calculated assuming 20% down payment, 9% interest rate, and 10-year loan tenure.</p>
+      <p>A car is considered affordable if EMI is ≤ 15% of your monthly salary.</p>
+    </div>
+  </footer>
+
+  <script>
+    const cars = [
+      { name: "Maruti Alto K10", price: 450000 },
+      { name: "Hyundai Grand i10 Nios", price: 700000 },
+      { name: "Tata Punch", price: 800000 },
+      { name: "Maruti Brezza", price: 950000 },
+      { name: "Hyundai Creta", price: 1200000 },
+      { name: "Mahindra XUV300", price: 1150000 },
+      { name: "Kia Seltos", price: 1300000 },
+      { name: "Skoda Slavia", price: 1400000 },
+      { name: "Hyundai Verna", price: 1450000 },
+      { name: "Mahindra Scorpio-N", price: 1800000 },
+      { name: "Tata Harrier", price: 1900000 },
+      { name: "Toyota Innova Crysta", price: 2500000 },
+      { name: "MG Gloster", price: 3500000 },
+      { name: "Toyota Fortuner", price: 4200000 },
+      { name: "BMW 3 Series", price: 5200000 },
+      { name: "Mercedes-Benz C-Class", price: 6000000 },
+      { name: "Audi A6", price: 6500000 },
+      { name: "Jaguar XF", price: 7100000 },
+      { name: "Land Rover Discovery Sport", price: 7200000 }
+    ];
+
+    function calculateEMI(price) {
+      const loan = price * 0.8;
+      const r = 0.09 / 12;
+      const n = 120;
+      return Math.round((loan * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
+    }
+
+    function formatINR(amount) {
+      return "₹" + amount.toLocaleString('en-IN');
+    }
+
+    function checkCarAffordability() {
+      const salary = parseInt(document.getElementById('salary').value);
+      const carList = document.getElementById('carList');
+      const carTable = document.getElementById('carTable');
+      const carMessage = document.getElementById('carMessage');
+      const maxEmi = document.getElementById('maxEmi');
+
+      carList.innerHTML = '';
+      carMessage.textContent = '';
+      carTable.style.display = 'none';
+      maxEmi.textContent = '';
+
+      if (!salary || salary <= 0) {
+        carMessage.textContent = 'Please enter a valid salary.';
+        return;
+      }
+
+      const maxAffordableEmi = salary * 0.15;
+      maxEmi.textContent = `Maximum affordable EMI: ${formatINR(maxAffordableEmi)}`;
+
+      const affordableCars = cars.map(car => {
+        const emi = calculateEMI(car.price);
+        return { ...car, emi, minSalary: Math.ceil(emi / 0.15) };
+      }).filter(car => car.emi <= maxAffordableEmi);
+
+      if (affordableCars.length === 0) {
+        carMessage.textContent = 'No cars found within your affordability range.';
+        return;
+      }
+
+      affordableCars.forEach(car => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${car.name}</td>
+          <td>${formatINR(car.price)}</td>
+          <td>${formatINR(car.emi)}</td>
+          <td>${formatINR(car.minSalary)}</td>
+        `;
+        carList.appendChild(row);
+      });
+
+      carTable.style.display = 'table';
+    }
+
+    function checkCustomCar() {
+      const name = document.getElementById('customCarName').value.trim();
+      const price = parseInt(document.getElementById('customCarPrice').value);
+      const salary = parseInt(document.getElementById('salary').value);
+      const result = document.getElementById('customCarResult');
+
+      result.textContent = '';
+
+      if (!name || !price || price <= 0) {
+        result.textContent = 'Please enter a valid car name and price.';
+        result.classList.add('text-danger');
+        return;
+      }
+
+      if (!salary || salary <= 0) {
+        result.textContent = 'Please enter your salary above first.';
+        result.classList.add('text-warning');
+        return;
+      }
+
+      const emi = calculateEMI(price);
+      const maxAffordableEmi = salary * 0.15;
+
+      if (emi <= maxAffordableEmi) {
+        result.innerHTML = `✅ You can afford <strong>${name}</strong>.<br>Estimated EMI: ${formatINR(emi)}`;
+        result.className = 'message text-success text-center';
+      } else {
+        result.innerHTML = `❌ You <strong>cannot</strong> afford <strong>${name}</strong>.<br>Estimated EMI: ${formatINR(emi)} is more than 15% of your salary (${formatINR(maxAffordableEmi)})`;
+        result.className = 'message text-danger text-center';
+      }
+    }
+  </script>
+</body>
+</html>

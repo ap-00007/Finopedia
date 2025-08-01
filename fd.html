@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fixed Deposit Calculator | Finopedia</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Global Styles */
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --text-color: #333;
+            --text-light: #7f8c8d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: #f5f7fa;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        a {
+            text-decoration: none;
+            color: var(--text-color);
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--secondary-color);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-3px);
+        }
+
+        h1, h2, h3, h4 {
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        /* Header */
+        header {
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            gap: 20px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #2c3e50;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover {
+            background-color: #f0f0f0;
+        }
+
+        nav a.active {
+            color: #3498db;
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                gap: 10px;
+            }
+            
+            nav a {
+                font-size: 0.9rem;
+                padding: 5px;
+            }
+        }
+
+        /* Main Content */
+        .main-content {
+            padding-top: 40px;
+            padding-bottom: 60px;
+            min-height: 100vh;
+        }
+
+        /* Info Section */
+        .info-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--dark-color));
+            color: white;
+            text-align: center;
+            padding: 40px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            animation: fadeInUp 1.2s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* FD Calculator Styles */
+        .fd-calculator {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 40px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .fd-calculator h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--dark-color);
+        }
+
+        .fd-calculator p.intro {
+            text-align: center;
+            color: var(--text-light);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .error {
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 5px;
+        }
+
+        .result-label {
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+
+        .highlight {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 40px 0 0;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-about h3, .footer-links h3, .footer-contact h3 {
+            color: white;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-about h3::after, .footer-links h3::after, .footer-contact h3::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 3px;
+            background: var(--secondary-color);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+        }
+
+        .footer-about p {
+            color: #bdc3c7;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links ul li a {
+            color: #bdc3c7;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links ul li a:hover {
+            color: var(--secondary-color);
+        }
+
+        .footer-contact p {
+            color: #bdc3c7;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .footer-contact i {
+            margin-right: 10px;
+            color: var(--secondary-color);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding: 20px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #bdc3c7;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">Finopedia</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="SIP.html">SIP</a></li>
+                    <li><a href="swp.html">SWP</a></li>
+                    <li><a href="fd.html" class="active">FD</a></li>
+                    <li><a href="emi.html">EMI</a></li>
+                    <li><a href="taxcalculator.html">Tax Calculator</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="info-section">
+                <h2>Fixed Deposit (FD) Calculator</h2>
+                <p>Estimate your FD returns by entering the principal amount, interest rate, and tenure. Make informed investment decisions easily!</p>
+            </div>
+            
+            <div class="fd-calculator">
+                <h2>FD Calculator</h2>
+                <p class="intro">Calculate your fixed deposit returns with our easy-to-use calculator</p>
+                
+                <div class="form-group">
+                    <label for="principal">Principal Amount (₹)</label>
+                    <input type="number" id="principal" placeholder="e.g. 100000" min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="interestRate">Annual Interest Rate (%)</label>
+                    <input type="number" id="interestRate" placeholder="e.g. 7.5" min="0" step="0.01">
+                </div>
+                
+                <div class="form-group">
+                    <label for="tenure">Tenure (Years)</label>
+                    <input type="number" id="tenure" placeholder="e.g. 5" min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="compounding">Compounding Frequency</label>
+                    <select id="compounding">
+                        <option value="1">Annually</option>
+                        <option value="2">Semi-Annually</option>
+                        <option value="4">Quarterly</option>
+                        <option value="12" selected>Monthly</option>
+                    </select>
+                </div>
+                
+                <div class="error" id="error"></div>
+                
+                <button class="btn" onclick="calculateFD()">Calculate Returns</button>
+                
+                <div class="result-section" id="result" style="display: none;">
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <span class="result-label">Principal Amount:</span>
+                            <span class="result-value" id="result-principal"></span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Annual Interest Rate:</span>
+                            <span class="result-value" id="result-rate"></span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Tenure:</span>
+                            <span class="result-value" id="result-tenure"></span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Compounding Frequency:</span>
+                            <span class="result-value" id="result-compounding"></span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Maturity Amount:</span>
+                            <span class="result-value" id="result-maturity"></span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Interest Earned:</span>
+                            <span class="result-value" id="result-interest"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="highlight">
+                        <p>Your investment of <strong id="highlight-principal"></strong> will grow to <strong id="highlight-maturity"></strong> in <strong id="highlight-tenure"></strong> years</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-about">
+                    <h3>About Finopedia</h3>
+                    <p>Finopedia helps you make better financial decisions with our suite of tools and expert guidance.</p>
+                </div>
+                <div class="footer-links">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="sip.html">SIP Calculator</a></li>
+                        <li><a href="swp.html">SWP Calculator</a></li>
+                        <li><a href="fd.html">FD Calculator</a></li>
+                        <li><a href="tax-calculator.html">Tax Calculator</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <h3>Contact Us</h3>
+                    <p><i class="fas fa-envelope"></i> Email: contact@finopedia.com</p>
+                    <p><i class="fas fa-phone"></i> Phone: (555) 123-4567</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Finopedia. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function calculateFD() {
+            const principal = parseFloat(document.getElementById('principal').value);
+            const interestRate = parseFloat(document.getElementById('interestRate').value);
+            const tenure = parseFloat(document.getElementById('tenure').value);
+            const compounding = parseInt(document.getElementById('compounding').value);
+            const errorElement = document.getElementById('error');
+            const resultElement = document.getElementById('result');
+
+            errorElement.textContent = '';
+            resultElement.style.display = 'none';
+
+            if (isNaN(principal) || principal <= 0) {
+                errorElement.textContent = 'Please enter a valid principal amount.';
+                return;
+            }
+            if (isNaN(interestRate) || interestRate <= 0) {
+                errorElement.textContent = 'Please enter a valid interest rate.';
+                return;
+            }
+            if (isNaN(tenure) || tenure <= 0) {
+                errorElement.textContent = 'Please enter a valid tenure.';
+                return;
+            }
+
+            // Calculate FD returns with compounding
+            const n = compounding; // compounding frequency
+            const r = interestRate / 100; // annual interest rate in decimal
+            const t = tenure; // time in years
+            
+            const maturityAmount = principal * Math.pow(1 + (r / n), n * t);
+            const interestEarned = maturityAmount - principal;
+
+            // Format currency with Indian numbering system
+            const formatCurrency = (amount) => {
+                return '₹' + amount.toLocaleString('en-IN', {
+                    maximumFractionDigits: 2,
+                    minimumFractionDigits: 2
+                });
+            };
+
+            // Get compounding frequency text
+            let compoundingText = '';
+            switch(compounding) {
+                case 1: compoundingText = 'Annually'; break;
+                case 2: compoundingText = 'Semi-Annually'; break;
+                case 4: compoundingText = 'Quarterly'; break;
+                case 12: compoundingText = 'Monthly'; break;
+                default: compoundingText = 'Annually';
+            }
+
+            // Update results
+            document.getElementById('result-principal').textContent = formatCurrency(principal);
+            document.getElementById('result-rate').textContent = interestRate.toFixed(2) + '%';
+            document.getElementById('result-tenure').textContent = tenure + ' years';
+            document.getElementById('result-compounding').textContent = compoundingText;
+            document.getElementById('result-maturity').textContent = formatCurrency(maturityAmount);
+            document.getElementById('result-interest').textContent = formatCurrency(interestEarned);
+            
+            // Update highlight section
+            document.getElementById('highlight-principal').textContent = formatCurrency(principal);
+            document.getElementById('highlight-maturity').textContent = formatCurrency(maturityAmount);
+            document.getElementById('highlight-tenure').textContent = tenure;
+
+            // Show results
+            resultElement.style.display = 'block';
+            
+            // Scroll to results
+            resultElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Allow pressing Enter key to calculate
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input[type="number"], select');
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        calculateFD();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

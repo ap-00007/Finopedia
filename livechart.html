@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Dashboard | Finopedia</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <script src="https://code.highcharts.com/stock/highstock.js"></script>
+    <script src="https://code.highcharts.com/stock/modules/data.js"></script>
+    <style>
+        /* Global Styles */
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --text-color: #333;
+            --text-light: #7f8c8d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: #f5f7fa;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        a {
+            text-decoration: none;
+            color: var(--text-color);
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--secondary-color);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-3px);
+        }
+
+        h1, h2, h3, h4 {
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        /* Header */
+        header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 15px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin-left: 30px;
+        }
+
+        nav ul li a {
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        nav ul li a:hover {
+            color: var(--secondary-color);
+        }
+
+        nav ul li a.active {
+            color: var(--secondary-color);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding-top: 120px;
+            padding-bottom: 60px;
+        }
+
+        /* Dashboard Layout */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+        }
+
+        /* Stock Charts Section */
+        .chart-section {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 992px) {
+            .chart-section {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        /* TradingView Widget Styling */
+        .tradingview-widget-container {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .tradingview-widget-copyright {
+            font-size: 12px;
+            text-align: center;
+            padding: 10px;
+            background: #f8f9fa;
+        }
+
+        .tradingview-widget-copyright .blue-text {
+            color: var(--secondary-color);
+        }
+
+        /* Calculator Tabs */
+        .calculator-tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-light);
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: var(--secondary-color);
+            border-bottom: 3px solid var(--secondary-color);
+        }
+
+        .calculator-content {
+            display: none;
+        }
+
+        .calculator-content.active {
+            display: block;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .error {
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        /* Result Styles */
+        .result-section {
+            margin-top: 30px;
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 5px;
+        }
+
+        .result-label {
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+
+        .highlight {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .highlight strong {
+            color: var(--secondary-color);
+            font-size: 1.1em;
+        }
+
+        /* Market Overview */
+        .market-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .market-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .market-item .symbol {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .market-item .price {
+            font-size: 1.2em;
+            margin: 5px 0;
+        }
+
+        .market-item .change.positive {
+            color: #2ecc71;
+        }
+
+        .market-item .change.negative {
+            color: #e74c3c;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 40px 0 0;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-about h3, .footer-links h3, .footer-contact h3 {
+            color: white;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-about h3::after, .footer-links h3::after, .footer-contact h3::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 3px;
+            background: var(--secondary-color);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+        }
+
+        .footer-about p {
+            color: #bdc3c7;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links ul li a {
+            color: #bdc3c7;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links ul li a:hover {
+            color: var(--secondary-color);
+        }
+
+        .footer-contact p {
+            color: #bdc3c7;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .footer-contact i {
+            margin-right: 10px;
+            color: var(--secondary-color);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding: 20px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #bdc3c7;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header .container {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            nav ul {
+                margin-top: 20px;
+            }
+
+            nav ul li {
+                margin: 0 10px;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .calculator-tabs {
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+        }
+
+        @media (max-width: 480px) {
+            nav ul {
+                flex-direction: column;
+            }
+
+            nav ul li {
+                margin: 5px 0;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">Finopedia</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="SIP.html">SIP</a></li>
+                    <li><a href="swp.html">SWP</a></li>
+                    <li><a href="fd.html">FD</a></li>
+                    <li><a href="emi.html">EMI</a></li>
+                    <li><a href="livechart.html" class="active">Live Chart</a></li>
+                    <li><a href="taxcalculator.html">Tax Calculator</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="dashboard">
+                <!-- Stock Charts Section -->
+                <div class="card">
+                    <h2>Market Overview</h2>
+                    <div class="chart-section">
+                        <!-- Main TradingView Chart -->
+                        <div class="tradingview-widget-container">
+                            <div id="tradingview_chart" style="height: 500px;"></div>
+                            <div class="tradingview-widget-copyright">
+                                <a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">
+                                    <span class="blue-text">Track all markets on TradingView</span>
+                                </a>
+                            </div>
+                            <script type="text/javascript">
+                                new TradingView.widget({
+                                    "autosize": true,
+                                    "symbol": "NASDAQ:AAPL",
+                                    "interval": "D",
+                                    "timezone": "Etc/UTC",
+                                    "theme": "light",
+                                    "style": "1",
+                                    "locale": "en",
+                                    "toolbar_bg": "#f1f3f6",
+                                    "enable_publishing": false,
+                                    "allow_symbol_change": true,
+                                    "container_id": "tradingview_chart"
+                                });
+                            </script>
+                        </div>
+
+                        <!-- Market Overview Widget -->
+                        <div>
+                            <h3>Top Indices</h3>
+                            <div class="market-overview">
+                                <div class="market-item">
+                                    <div class="symbol">NIFTY 50</div>
+                                    <div class="price">22,821.40</div>
+                                    <div class="change positive">+0.89%</div>
+                                </div>
+                                <div class="market-item">
+                                    <div class="symbol">SENSEX</div>
+                                    <div class="price">75,390.50</div>
+                                    <div class="change positive">+0.76%</div>
+                                </div>
+                                <div class="market-item">
+                                    <div class="symbol">NASDAQ</div>
+                                    <div class="price">17,862.23</div>
+                                    <div class="change negative">-0.12%</div>
+                                </div>
+                                <div class="market-item">
+                                    <div class="symbol">DOW JONES</div>
+                                    <div class="price">39,069.59</div>
+                                    <div class="change positive">+0.36%</div>
+                                </div>
+                            </div>
+
+                            <h3 style="margin-top: 20px;">Popular Stocks</h3>
+                            <div class="market-overview">
+                                <div class="market-item">
+                                    <div class="symbol">RELIANCE</div>
+                                    <div class="price">2,856.15</div>
+                                    <div class="change positive">+1.25%</div>
+                                </div>
+                                <div class="market-item">
+                                    <div class="symbol">TCS</div>
+                                    <div class="price">3,912.50</div>
+                                    <div class="change negative">-0.45%</div>
+                                </div>
+                                <div class="market-item">
+                                    <div class="symbol">HDFC BANK</div>
+                                    <div class="price">1,487.30</div>
+                                    <div class="change positive">+0.68%</div>
+                                </div>
+                                <div class="market-item">
+                                    <div class="symbol">INFOSYS</div>
+                                    <div class="price">1,542.75</div>
+                                    <div class="change negative">-0.32%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Calculators Section -->
+                <div class="card">
+                    <h2>Financial Calculators</h2>
+                    <div class="calculator-tabs">
+                        <button class="tab-btn active" onclick="openCalculator(event, 'emi-calculator')">EMI Calculator</button>
+                        <button class="tab-btn" onclick="openCalculator(event, 'sip-calculator')">SIP Calculator</button>
+                        <button class="tab-btn" onclick="openCalculator(event, 'fd-calculator')">FD Calculator</button>
+                    </div>
+
+                    <!-- EMI Calculator -->
+                    <div id="emi-calculator" class="calculator-content active">
+                        <div class="form-group">
+                            <label for="loanAmount">Loan Amount (₹)</label>
+                            <input type="number" id="loanAmount" placeholder="e.g. 500000" min="0">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="interestRate">Annual Interest Rate (%)</label>
+                            <input type="number" id="interestRate" placeholder="e.g. 8.5" min="0" step="0.01">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="loanTenure">Loan Tenure (Years)</label>
+                            <input type="number" id="loanTenure" placeholder="e.g. 5" min="0">
+                        </div>
+                        
+                        <div class="error" id="emi-error"></div>
+                        
+                        <button class="btn" onclick="calculateEMI()">Calculate EMI</button>
+                        
+                        <div class="result-section" id="emi-result" style="display: none;">
+                            <div class="result-grid">
+                                <div class="result-item">
+                                    <span class="result-label">Loan Amount:</span>
+                                    <span class="result-value" id="result-loan-amount"></span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Interest Rate:</span>
+                                    <span class="result-value" id="result-interest-rate"></span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Loan Tenure:</span>
+                                    <span class="result-value" id="result-loan-tenure"></span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Total Interest:</span>
+                                    <span class="result-value" id="result-total-interest"></span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Total Payment:</span>
+                                    <span class="result-value" id="result-total-payment"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="highlight">
+                                <p>Your <strong>Monthly EMI</strong> will be: <strong id="result-emi"></strong></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SIP Calculator -->
+                    <div id="sip-calculator" class="calculator-content">
+                        <div class="form-group">
+                            <label for="sip-monthlyInvestment">Monthly Investment (₹)</label>
+                            <input type="number" id="sip-monthlyInvestment" placeholder="e.g. 5000" min="0">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="sip-interestRate">Expected Annual Return (%)</label>
+                            <input type="number" id="sip-interestRate" placeholder="e.g. 12" min="0" step="0.01">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="sip-investmentDuration">Investment Duration (Years)</label>
+                            <input type="number" id="sip-investmentDuration" placeholder="e.g. 10" min="0">
+                        </div>
+                        
+                        <div class="error" id="sip-error"></div>
+                        
+                        <button class="btn" onclick="calculateSIP()">Calculate Returns</button>
+                        
+                        <div class="result-section" id="sip-result" style="display: none;">
+                            <div class="result-grid">
+                                <div class="result-item">
+                                    <span class="result-label">Monthly Investment:</span>
+                                    <span class="result-value" id="sip-result-monthly"></span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Annual Return:</span>
+                                    <span class="result-value" id="sip-result-rate"></span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Investment Duration:</span>
+                                    <span class="result-value" id="sip-result-duration"></span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Total Investment:</span>
+                                    <span class="result-value" id="sip-result-total-investment"></span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Total Returns:</span>
+                                    <span class="result-value" id="sip-result-future-value"></span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Wealth Gain:</span>
+                                    <span class="result-value" id="sip-result-profit"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="highlight">
+                                <p>Your investment of <strong id="sip-highlight-investment"></strong> could grow to <strong id="sip-highlight-returns"></strong> in <strong id="sip-highlight-years"></strong> years</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FD Calculator -->
+                    <div id="fd-calculator" class="calculator-content">
+                        <div class="form-group">
+                            <label for="fd-principal">Principal Amount (₹)</label>
+                            <input type="number" id="fd-principal" placeholder="e.g. 100000" min="0">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fd-interestRate">Annual Interest Rate (%)</label>
+                            <input type="number" id="fd-interestRate" placeholder="e.g. 7.5" min="0" step="0.01">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fd-tenure">Tenure (Years)</label>
+                            <input type="number" id="fd-tenure" placeholder="e.g. 5" min="0">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fd-compounding">Compounding Frequency</label>
+                            <select id="fd-compounding">
+                                <option value="1">Annually</option>
+                                <option value="2">Semi-Annually</option>
+                                <option value="4">Quarterly</option>
+                                <option value="12" selected>Monthly</option>
+                            </select>
+                        </div>
+                        
+                        <div class="error" id="fd-error"></div>
+                        
+                        <button class="btn" onclick="calculateFD()">Calculate Returns</button>
+                        
+                        <div class="result-section" id="fd-result" style="display: none;">
+                            <div class="result-grid">
+                                <div class="result-item">
+                                    <span class="result-label">Principal Amount:</span>
+                                    <span class="result-value" id="fd-result-principal"></span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Annual Interest Rate:</span>
+                                    <span class="result-value" id="fd-result-rate"></span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Tenure:</span>
+                                    <span class="result-value" id="fd-result-tenure"></span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Compounding Frequency:</span>
+                                    <span class="result-value" id="fd-result-compounding"></span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Maturity Amount:</span>
+                                    <span class="result-value" id="fd-result-maturity"></span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Interest Earned:</span>
+                                    <span class="result-value" id="fd-result-interest"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="highlight">
+                                <p>Your investment of <strong id="fd-highlight-principal"></strong> will grow to <strong id="fd-highlight-maturity"></strong> in <strong id="fd-highlight-tenure"></strong> years</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-about">
+                    <h3>About Finopedia</h3>
+                    <p>Finopedia helps you make better financial decisions with our suite of tools and expert guidance.</p>
+                </div>
+                <div class="footer-links">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="sip.html">SIP Calculator</a></li>
+                        <li><a href="swp.html">SWP Calculator</a></li>
+                        <li><a href="fd.html">FD Calculator</a></li>
+                        <li><a href="emi.html">EMI Calculator</a></li>
+                        <li><a href="tax-calculator.html">Tax Calculator</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <h3>Contact Us</h3>
+                    <p><i class="fas fa-envelope"></i> Email: contact@finopedia.com</p>
+                    <p><i class="fas fa-phone"></i> Phone: (555) 123-4567</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Finopedia. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Tab functionality
+        function openCalculator(evt, calculatorName) {
+            const tabContents = document.getElementsByClassName("calculator-content");
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove("active");
+            }
+
+            const tabButtons = document.getElementsByClassName("tab-btn");
+            for (let i = 0; i < tabButtons.length; i++) {
+                tabButtons[i].classList.remove("active");
+            }
+
+            document.getElementById(calculatorName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        // EMI Calculator
+        function calculateEMI() {
+            const loanAmount = parseFloat(document.getElementById('loanAmount').value);
+            const interestRate = parseFloat(document.getElementById('interestRate').value);
+            const loanTenure = parseFloat(document.getElementById('loanTenure').value);
+            const errorElement = document.getElementById('emi-error');
+            const resultElement = document.getElementById('emi-result');
+
+            errorElement.textContent = '';
+            resultElement.style.display = 'none';
+
+            if (isNaN(loanAmount) || loanAmount <= 0) {
+                errorElement.textContent = 'Please enter a valid loan amount.';
+                return;
+            }
+            if (isNaN(interestRate) || interestRate <= 0) {
+                errorElement.textContent = 'Please enter a valid interest rate.';
+                return;
+            }
+            if (isNaN(loanTenure) || loanTenure <= 0) {
+                errorElement.textContent = 'Please enter a valid loan tenure.';
+                return;
+            }
+
+            const monthlyInterestRate = interestRate / 12 / 100;
+            const totalMonths = loanTenure * 12;
+            const emi = (loanAmount * monthlyInterestRate * Math.pow(1 + monthlyInterestRate, totalMonths)) /
+                        (Math.pow(1 + monthlyInterestRate, totalMonths) - 1);
+            const totalPayment = emi * totalMonths;
+            const totalInterest = totalPayment - loanAmount;
+
+            // Format currency with Indian numbering system
+            const formatCurrency = (amount) => {
+                return '₹' + amount.toLocaleString('en-IN', {
+                    maximumFractionDigits: 2,
+                    minimumFractionDigits: 2
+                });
+            };
+
+            // Update results
+            document.getElementById('result-loan-amount').textContent = formatCurrency(loanAmount);
+            document.getElementById('result-interest-rate').textContent = interestRate.toFixed(2) + '%';
+            document.getElementById('result-loan-tenure').textContent = loanTenure + ' years';
+            document.getElementById('result-total-interest').textContent = formatCurrency(totalInterest);
+            document.getElementById('result-total-payment').textContent = formatCurrency(totalPayment);
+            document.getElementById('result-emi').textContent = formatCurrency(emi);
+
+            // Show results
+            resultElement.style.display = 'block';
+        }
+
+        // SIP Calculator
+        function calculateSIP() {
+            const monthlyInvestment = parseFloat(document.getElementById('sip-monthlyInvestment').value);
+            const interestRate = parseFloat(document.getElementById('sip-interestRate').value);
+            const investmentDuration = parseFloat(document.getElementById('sip-investmentDuration').value);
+            const errorElement = document.getElementById('sip-error');
+            const resultElement = document.getElementById('sip-result');
+
+            errorElement.textContent = '';
+            resultElement.style.display = 'none';
+
+            if (isNaN(monthlyInvestment) || monthlyInvestment <= 0) {
+                errorElement.textContent = 'Please enter a valid monthly investment amount.';
+                return;
+            }
+            if (isNaN(interestRate) || interestRate <= 0) {
+                errorElement.textContent = 'Please enter a valid expected annual return rate.';
+                return;
+            }
+            if (isNaN(investmentDuration) || investmentDuration <= 0) {
+                errorElement.textContent = 'Please enter a valid investment duration.';
+                return;
+            }
+
+            const monthlyInterestRate = interestRate / 12 / 100;
+            const totalMonths = investmentDuration * 12;
+            const futureValue = monthlyInvestment *
+                ((Math.pow(1 + monthlyInterestRate, totalMonths) - 1) / monthlyInterestRate) *
+                (1 + monthlyInterestRate);
+
+            const totalInvestment = monthlyInvestment * totalMonths;
+            const profit = futureValue - totalInvestment;
+
+            // Format currency with Indian numbering system
+            const formatCurrency = (amount) => {
+                return '₹' + amount.toLocaleString('en-IN', {
+                    maximumFractionDigits: 0,
+                    minimumFractionDigits: 0
+                });
+            };
+
+            // Update results
+            document.getElementById('sip-result-monthly').textContent = formatCurrency(monthlyInvestment);
+            document.getElementById('sip-result-rate').textContent = interestRate.toFixed(2) + '%';
+            document.getElementById('sip-result-duration').textContent = investmentDuration + ' years';
+            document.getElementById('sip-result-total-investment').textContent = formatCurrency(totalInvestment);
+            document.getElementById('sip-result-future-value').textContent = formatCurrency(futureValue);
+            document.getElementById('sip-result-profit').textContent = formatCurrency(profit);
+            
+            // Update highlight section
+            document.getElementById('sip-highlight-investment').textContent = formatCurrency(totalInvestment);
+            document.getElementById('sip-highlight-returns').textContent = formatCurrency(futureValue);
+            document.getElementById('sip-highlight-years').textContent = investmentDuration;
+
+            // Show results
+            resultElement.style.display = 'block';
+        }
+
+        // FD Calculator
+        function calculateFD() {
+            const principal = parseFloat(document.getElementById('fd-principal').value);
+            const interestRate = parseFloat(document.getElementById('fd-interestRate').value);
+            const tenure = parseFloat(document.getElementById('fd-tenure').value);
+            const compounding = parseInt(document.getElementById('fd-compounding').value);
+            const errorElement = document.getElementById('fd-error');
+            const resultElement = document.getElementById('fd-result');
+
+            errorElement.textContent = '';
+            resultElement.style.display = 'none';
+
+            if (isNaN(principal) || principal <= 0) {
+                errorElement.textContent = 'Please enter a valid principal amount.';
+                return;
+            }
+            if (isNaN(interestRate) || interestRate <= 0) {
+                errorElement.textContent = 'Please enter a valid interest rate.';
+                return;
+            }
+            if (isNaN(tenure) || tenure <= 0) {
+                errorElement.textContent = 'Please enter a valid tenure.';
+                return;
+            }
+
+            // Calculate FD returns with compounding
+            const n = compounding; // compounding frequency
+            const r = interestRate / 100; // annual interest rate in decimal
+            const t = tenure; // time in years
+            
+            const maturityAmount = principal * Math.pow(1 + (r / n), n * t);
+            const interestEarned = maturityAmount - principal;
+
+            // Format currency with Indian numbering system
+            const formatCurrency = (amount) => {
+                return '₹' + amount.toLocaleString('en-IN', {
+                    maximumFractionDigits: 2,
+                    minimumFractionDigits: 2
+                });
+            };
+
+            // Get compounding frequency text
+            let compoundingText = '';
+            switch(compounding) {
+                case 1: compoundingText = 'Annually'; break;
+                case 2: compoundingText = 'Semi-Annually'; break;
+                case 4: compoundingText = 'Quarterly'; break;
+                case 12: compoundingText = 'Monthly'; break;
+                default: compoundingText = 'Annually';
+            }
+
+            // Update results
+            document.getElementById('fd-result-principal').textContent = formatCurrency(principal);
+            document.getElementById('fd-result-rate').textContent = interestRate.toFixed(2) + '%';
+            document.getElementById('fd-result-tenure').textContent = tenure + ' years';
+            document.getElementById('fd-result-compounding').textContent = compoundingText;
+            document.getElementById('fd-result-maturity').textContent = formatCurrency(maturityAmount);
+            document.getElementById('fd-result-interest').textContent = formatCurrency(interestEarned);
+            
+            // Update highlight section
+            document.getElementById('fd-highlight-principal').textContent = formatCurrency(principal);
+            document.getElementById('fd-highlight-maturity').textContent = formatCurrency(maturityAmount);
+            document.getElementById('fd-highlight-tenure').textContent = tenure;
+
+            // Show results
+            resultElement.style.display = 'block';
+        }
+
+        // Allow pressing Enter key to calculate
+        document.addEventListener('DOMContentLoaded', function() {
+            // EMI Calculator
+            document.getElementById('loanAmount').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') calculateEMI();
+            });
+            document.getElementById('interestRate').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') calculateEMI();
+            });
+            document.getElementById('loanTenure').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') calculateEMI();
+            });
+
+            // SIP Calculator
+            document.getElementById('sip-monthlyInvestment').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') calculateSIP();
+            });
+            document.getElementById('sip-interestRate').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') calculateSIP();
+            });
+            document.getElementById('sip-investmentDuration').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') calculateSIP();
+            });
+
+            // FD Calculator
+            document.getElementById('fd-principal').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') calculateFD();
+            });
+            document.getElementById('fd-interestRate').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') calculateFD();
+            });
+            document.getElementById('fd-tenure').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') calculateFD();
+            });
+            document.getElementById('fd-compounding').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') calculateFD();
+            });
+        });
+    </script>
+</body>
+</html>

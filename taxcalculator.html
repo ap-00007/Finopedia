@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tax Calculator | Finopedia</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Global Styles */
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --text-color: #333;
+            --text-light: #7f8c8d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: #f5f7fa;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        a {
+            text-decoration: none;
+            color: var(--text-color);
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--secondary-color);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-3px);
+        }
+
+        .learn-more, .read-more {
+            color: var(--secondary-color);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .learn-more i, .read-more i {
+            margin-left: 5px;
+            font-size: 0.8rem;
+        }
+
+        .learn-more:hover, .read-more:hover {
+            color: var(--accent-color);
+            transform: translateX(5px);
+        }
+
+        h1, h2, h3, h4 {
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--dark-color);
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: var(--secondary-color);
+            margin: 15px auto;
+        }
+
+        /* Header */
+        header {
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            gap: 20px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #2c3e50;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover {
+            background-color: #f0f0f0;
+        }
+
+        nav a.active {
+            color: #3498db;
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                gap: 10px;
+            }
+            
+            nav a {
+                font-size: 0.9rem;
+                padding: 5px;
+            }
+        }
+
+        /* Main Content */
+        .main-content {
+            padding-top: 40px;
+            padding-bottom: 60px;
+            min-height: 100vh;
+        }
+
+        /* Tax Calculator Styles */
+        .tax-calculator {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 40px;
+            margin-top: 30px;
+        }
+
+        .tax-regime-selector {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0 40px;
+        }
+
+        .regime-btn {
+            padding: 12px 25px;
+            border: none;
+            background: #e0e0e0;
+            color: #555;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .regime-btn:first-child {
+            border-radius: 5px 0 0 5px;
+        }
+
+        .regime-btn:last-child {
+            border-radius: 0 5px 5px 0;
+        }
+
+        .regime-btn.active {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .calculator-container {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 30px;
+        }
+
+        .input-section {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        #calculateBtn {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .tax-result {
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            min-height: 100px;
+        }
+
+        .tax-result p {
+            margin: 0;
+        }
+
+        .tax-result .error {
+            color: var(--accent-color);
+        }
+
+        .tax-result .rebate {
+            color: #2e7d32;
+        }
+
+        .tax-result .deduction {
+            color: #0277bd;
+        }
+
+        .tax-slabs {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .slab-table h4 {
+            color: var(--dark-color);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .slab-table table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .slab-table th, .slab-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .slab-table th {
+            background: #f5f5f5;
+            font-weight: 600;
+        }
+
+        .slab-table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .note {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            font-style: italic;
+        }
+
+        .age-tabs {
+            display: flex;
+            margin-bottom: 15px;
+        }
+
+        .age-tab {
+            padding: 8px 15px;
+            background: #e0e0e0;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .age-tab.active {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .age-slabs {
+            display: none;
+        }
+
+        .age-slabs.active {
+            display: block;
+        }
+
+        .tax-tips {
+            background: #fff8e1;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+
+        .tax-tips h3 {
+            color: var(--dark-color);
+            margin-bottom: 15px;
+        }
+
+        .tax-tips ul {
+            padding-left: 20px;
+        }
+
+        .tax-tips li {
+            margin-bottom: 10px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 5px;
+        }
+
+        .result-label {
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-weight: 700;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 40px 0 0;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-about h3, .footer-links h3, .footer-contact h3 {
+            color: white;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-about h3::after, .footer-links h3::after, .footer-contact h3::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 3px;
+            background: var(--secondary-color);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+        }
+
+        .footer-about p {
+            color: #bdc3c7;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links ul li a {
+            color: #bdc3c7;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links ul li a:hover {
+            color: var(--secondary-color);
+        }
+
+        .footer-contact p {
+            color: #bdc3c7;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .footer-contact i {
+            margin-right: 10px;
+            color: var(--secondary-color);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding: 20px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #bdc3c7;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header .container {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            nav ul {
+                margin-top: 20px;
+            }
+
+            nav ul li {
+                margin: 0 10px;
+            }
+
+            .calculator-container {
+                grid-template-columns: 1fr;
+            }
+
+            .tax-slabs {
+                margin-top: 30px;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            nav ul {
+                flex-direction: column;
+            }
+
+            nav ul li {
+                margin: 5px 0;
+            }
+
+            .tax-regime-selector {
+                flex-direction: column;
+            }
+
+            .regime-btn {
+                border-radius: 5px !important;
+                margin-bottom: 5px;
+            }
+
+            .age-tabs {
+                flex-wrap: wrap;
+            }
+
+            .age-tab {
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">Finopedia</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="SIP.html">SIP</a></li>
+                    <li><a href="swp.html">SWP</a></li>
+                    <li><a href="fd.html">FD</a></li>
+                    <li><a href="emi.html">EMI</a></li>
+                    <li><a href="taxcalculator.html" class="active">Tax Calculator</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <h2>Income Tax Calculator (FY 2025-26)</h2>
+            
+            <div class="tax-calculator">
+                <div class="tax-regime-selector">
+                    <button class="regime-btn active" data-regime="new">New Tax Regime</button>
+                    <button class="regime-btn" data-regime="old">Old Tax Regime</button>
+                </div>
+                
+                <div class="calculator-container">
+                    <div class="input-section">
+                        <div class="form-group">
+                            <label for="income">Annual Income (₹):</label>
+                            <input type="number" id="income" placeholder="Enter your annual income">
+                        </div>
+                        <div class="form-group">
+                            <label for="ageGroup">Age Group:</label>
+                            <select id="ageGroup" disabled>
+                                <option value="below60">Below 60 years</option>
+                                <option value="60to79">60 to 79 years</option>
+                                <option value="above80">80 years and above</option>
+                            </select>
+                        </div>
+                        <button id="calculateBtn" class="btn">Calculate Tax</button>
+                    </div>
+                    
+                    <div class="result-section">
+                        <div id="taxResult" class="tax-result">
+                            <p>Enter your income and click calculate to see results</p>
+                        </div>
+                        
+                        <div class="tax-slabs">
+                            <h3>Current Tax Slabs</h3>
+                            <div id="newRegimeSlabs" class="slab-table">
+                                <h4>New Tax Regime (Default)</h4>
+                                <table>
+                                    <tr><th>Income Range (₹)</th><th>Tax Rate</th></tr>
+                                    <tr><td>0 - 4,00,000</td><td>Nil</td></tr>
+                                    <tr><td>4,00,001 - 8,00,000</td><td>5%</td></tr>
+                                    <tr><td>8,00,001 - 12,00,000</td><td>10%</td></tr>
+                                    <tr><td>12,00,001 - 16,00,000</td><td>15%</td></tr>
+                                    <tr><td>16,00,001 - 20,00,000</td><td>20%</td></tr>
+                                    <tr><td>20,00,001 - 24,00,000</td><td>25%</td></tr>
+                                    <tr><td>Above 24,00,000</td><td>30%</td></tr>
+                                </table>
+                                <p class="note">Standard deduction of ₹75,000 available for salaried individuals</p>
+                            </div>
+                            
+                            <div id="oldRegimeSlabs" class="slab-table" style="display:none">
+                                <h4>Old Tax Regime</h4>
+                                <div class="age-tabs">
+                                    <button class="age-tab active" data-age="below60">Below 60</button>
+                                    <button class="age-tab" data-age="60to79">60-79</button>
+                                    <button class="age-tab" data-age="above80">80+</button>
+                                </div>
+                                
+                                <div id="below60Slabs" class="age-slabs active">
+                                    <table>
+                                        <tr><th>Income Range (₹)</th><th>Tax Rate</th></tr>
+                                        <tr><td>0 - 2,50,000</td><td>Nil</td></tr>
+                                        <tr><td>2,50,001 - 5,00,000</td><td>5%</td></tr>
+                                        <tr><td>5,00,001 - 10,00,000</td><td>20%</td></tr>
+                                        <tr><td>Above 10,00,000</td><td>30%</td></tr>
+                                    </table>
+                                </div>
+                                
+                                <div id="60to79Slabs" class="age-slabs">
+                                    <table>
+                                        <tr><th>Income Range (₹)</th><th>Tax Rate</th></tr>
+                                        <tr><td>0 - 3,00,000</td><td>Nil</td></tr>
+                                        <tr><td>3,00,001 - 5,00,000</td><td>5%</td></tr>
+                                        <tr><td>5,00,001 - 10,00,000</td><td>20%</td></tr>
+                                        <tr><td>Above 10,00,000</td><td>30%</td></tr>
+                                    </table>
+                                </div>
+                                
+                                <div id="above80Slabs" class="age-slabs">
+                                    <table>
+                                        <tr><th>Income Range (₹)</th><th>Tax Rate</th></tr>
+                                        <tr><td>0 - 5,00,000</td><td>Nil</td></tr>
+                                        <tr><td>5,00,001 - 10,00,000</td><td>20%</td></tr>
+                                        <tr><td>Above 10,00,000</td><td>30%</td></tr>
+                                    </table>
+                                </div>
+                                
+                                <p class="note">Allows deductions under Sections 80C, 80D, HRA, LTA, etc.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tax-tips">
+                    <h3>Tax Planning Tips</h3>
+                    <ul>
+                        <li>Compare both regimes to see which benefits you more</li>
+                        <li>Consider deductions available in old regime if they exceed tax savings in new regime</li>
+                        <li>Rebate under Section 87A available up to ₹7 lakh in new regime</li>
+                        <li>4% Health and Education Cess applies to all tax amounts</li>
+                        <li>Plan investments to maximize deductions under Section 80C (up to ₹1.5 lakh)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-about">
+                    <h3>About Us</h3>
+                    <p>SmartFinance helps you make better financial decisions with our suite of tools and expert guidance.</p>
+                </div>
+                <div class="footer-links">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="#">SIP Calculator</a></li>
+                        <li><a href="#">SWP Calculator</a></li>
+                        <li><a href="taxcalculator.html">Tax Calculator</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <h3>Contact Us</h3>
+                    <p><i class="fas fa-envelope"></i> Email: contact@smartfinance.com</p>
+                    <p><i class="fas fa-phone"></i> Phone: (555) 123-4567</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 SmartFinance. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tax regime switching
+            const regimeBtns = document.querySelectorAll('.regime-btn');
+            const newRegimeSlabs = document.getElementById('newRegimeSlabs');
+            const oldRegimeSlabs = document.getElementById('oldRegimeSlabs');
+            const ageGroupSelect = document.getElementById('ageGroup');
+            
+            regimeBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    regimeBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    if (this.dataset.regime === 'new') {
+                        newRegimeSlabs.style.display = 'block';
+                        oldRegimeSlabs.style.display = 'none';
+                        ageGroupSelect.disabled = true;
+                    } else {
+                        newRegimeSlabs.style.display = 'none';
+                        oldRegimeSlabs.style.display = 'block';
+                        ageGroupSelect.disabled = false;
+                    }
+                });
+            });
+            
+            // Age group tabs for old regime
+            const ageTabs = document.querySelectorAll('.age-tab');
+            const ageSlabs = document.querySelectorAll('.age-slabs');
+            
+            ageTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    ageTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    ageSlabs.forEach(slab => slab.style.display = 'none');
+                    document.getElementById(`${this.dataset.age}Slabs`).style.display = 'block';
+                });
+            });
+            
+            // Calculate tax
+            const calculateBtn = document.getElementById('calculateBtn');
+            const incomeInput = document.getElementById('income');
+            const taxResult = document.getElementById('taxResult');
+            
+            calculateBtn.addEventListener('click', function() {
+                const income = parseFloat(incomeInput.value);
+                const regime = document.querySelector('.regime-btn.active').dataset.regime;
+                const ageGroup = document.getElementById('ageGroup').value;
+                
+                if (isNaN(income)) {
+                    taxResult.innerHTML = '<p class="error">Please enter a valid income amount</p>';
+                    return;
+                }
+                
+                if (income < 0) {
+                    taxResult.innerHTML = '<p class="error">Income cannot be negative</p>';
+                    return;
+                }
+                
+                let tax = calculateTax(income, regime, ageGroup);
+                displayResult(income, tax, regime);
+            });
+            
+            // Tax calculation function
+            function calculateTax(income, regime, ageGroup) {
+                let tax = 0;
+                
+                if (regime === 'new') {
+                    // New tax regime calculation
+                    if (income <= 400000) {
+                        tax = 0;
+                    } else if (income <= 800000) {
+                        tax = (income - 400000) * 0.05;
+                    } else if (income <= 1200000) {
+                        tax = 20000 + (income - 800000) * 0.10;
+                    } else if (income <= 1600000) {
+                        tax = 60000 + (income - 1200000) * 0.15;
+                    } else if (income <= 2000000) {
+                        tax = 120000 + (income - 1600000) * 0.20;
+                    } else if (income <= 2400000) {
+                        tax = 200000 + (income - 2000000) * 0.25;
+                    } else {
+                        tax = 300000 + (income - 2400000) * 0.30;
+                    }
+                    
+                    // Apply standard deduction for salaried (₹75,000)
+                    const taxableIncome = Math.max(0, income - 75000);
+                    if (taxableIncome < income) {
+                        // Recalculate tax with reduced income
+                        if (taxableIncome <= 400000) {
+                            tax = 0;
+                        } else if (taxableIncome <= 800000) {
+                            tax = (taxableIncome - 400000) * 0.05;
+                        } else if (taxableIncome <= 1200000) {
+                            tax = 20000 + (taxableIncome - 800000) * 0.10;
+                        } else if (taxableIncome <= 1600000) {
+                            tax = 60000 + (taxableIncome - 1200000) * 0.15;
+                        } else if (taxableIncome <= 2000000) {
+                            tax = 120000 + (taxableIncome - 1600000) * 0.20;
+                        } else if (taxableIncome <= 2400000) {
+                            tax = 200000 + (taxableIncome - 2000000) * 0.25;
+                        } else {
+                            tax = 300000 + (taxableIncome - 2400000) * 0.30;
+                        }
+                    }
+                    
+                    // Rebate under Section 87A (up to ₹7 lakh)
+                    if (income <= 700000) {
+                        tax = 0;
+                    }
+                } else {
+                    // Old tax regime calculation
+                    let exemptionLimit;
+                    
+                    if (ageGroup === 'below60') {
+                        exemptionLimit = 250000;
+                    } else if (ageGroup === '60to79') {
+                        exemptionLimit = 300000;
+                    } else { // above80
+                        exemptionLimit = 500000;
+                    }
+                    
+                    if (income <= exemptionLimit) {
+                        tax = 0;
+                    } else {
+                        const taxableIncome = income - exemptionLimit;
+                        
+                        if (ageGroup === 'above80') {
+                            if (taxableIncome <= 500000) {
+                                tax = 0;
+                            } else if (taxableIncome <= 1000000) {
+                                tax = (taxableIncome - 500000) * 0.20;
+                            } else {
+                                tax = 100000 + (taxableIncome - 1000000) * 0.30;
+                            }
+                        } else {
+                            if (taxableIncome <= 250000) {
+                                tax = taxableIncome * 0.05;
+                            } else if (taxableIncome <= 1000000) {
+                                tax = 12500 + (taxableIncome - 250000) * 0.20;
+                            } else {
+                                tax = 112500 + (taxableIncome - 1000000) * 0.30;
+                            }
+                        }
+                    }
+                    
+                    // Rebate under Section 87A (up to ₹5 lakh)
+                    if (income <= 500000) {
+                        tax = 0;
+                    }
+                }
+                
+                // Add 4% Health and Education Cess
+                tax += tax * 0.04;
+                
+                return Math.round(tax);
+            }
+            
+            // Display result function
+            function displayResult(income, tax, regime) {
+                const effectiveRate = income > 0 ? ((tax / income) * 100).toFixed(2) : 0;
+                const takeHome = income - tax;
+                
+                let rebateInfo = '';
+                if (regime === 'new' && income <= 700000) {
+                    rebateInfo = '<p class="rebate">✅ Rebate under Section 87A applied (New Regime)</p>';
+                } else if (regime === 'old' && income <= 500000) {
+                    rebateInfo = '<p class="rebate">✅ Rebate under Section 87A applied (Old Regime)</p>';
+                }
+                
+                let standardDeduction = '';
+                if (regime === 'new' && income > 75000) {
+                    standardDeduction = '<p class="deduction">Standard deduction of ₹75,000 applied for salaried individuals</p>';
+                }
+                
+                taxResult.innerHTML = `
+                    <h4>Tax Calculation Results</h4>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <span class="result-label">Annual Income:</span>
+                            <span class="result-value">₹${income.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Tax Liability:</span>
+                            <span class="result-value">₹${tax.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Effective Tax Rate:</span>
+                            <span class="result-value">${effectiveRate}%</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Take Home Amount:</span>
+                            <span class="result-value">₹${takeHome.toLocaleString('en-IN')}</span>
+                        </div>
+                    </div>
+                    ${rebateInfo}
+                    ${standardDeduction}
+                    <p class="note">Note: This is an estimate. Actual tax may vary based on deductions and exemptions.</p>
+                `;
+            }
+
+            // Allow pressing Enter key to calculate
+            incomeInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calculateBtn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

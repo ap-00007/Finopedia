@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWP Calculator | Finopedia</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Global Styles */
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --text-color: #333;
+            --text-light: #7f8c8d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: #f5f7fa;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        a {
+            text-decoration: none;
+            color: var(--text-color);
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--secondary-color);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-3px);
+        }
+
+        h1, h2, h3, h4 {
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        /* Header */
+        header {
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            gap: 20px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #2c3e50;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover {
+            background-color: #f0f0f0;
+        }
+
+        nav a.active {
+            color: #3498db;
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                gap: 10px;
+            }
+            
+            nav a {
+                font-size: 0.9rem;
+                padding: 5px;
+            }
+        }
+
+        /* Main Content */
+        .main-content {
+            padding-top: 40px;
+            padding-bottom: 60px;
+            min-height: 100vh;
+        }
+
+        /* SWP Calculator Styles */
+        .swp-calculator {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 40px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .swp-calculator h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--dark-color);
+        }
+
+        .swp-calculator p.intro {
+            text-align: center;
+            color: var(--text-light);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .error {
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 5px;
+        }
+
+        .result-label {
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+
+        .highlight {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 40px 0 0;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-about h3, .footer-links h3, .footer-contact h3 {
+            color: white;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-about h3::after, .footer-links h3::after, .footer-contact h3::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 3px;
+            background: var(--secondary-color);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+        }
+
+        .footer-about p {
+            color: #bdc3c7;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links ul li a {
+            color: #bdc3c7;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links ul li a:hover {
+            color: var(--secondary-color);
+        }
+
+        .footer-contact p {
+            color: #bdc3c7;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .footer-contact i {
+            margin-right: 10px;
+            color: var(--secondary-color);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding: 20px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #bdc3c7;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header .container {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            nav ul {
+                margin-top: 20px;
+            }
+
+            nav ul li {
+                margin: 0 10px;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            nav ul {
+                flex-direction: column;
+            }
+
+            nav ul li {
+                margin: 5px 0;
+            }
+
+            .swp-calculator {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">Finopedia</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="SIP.html">SIP</a></li>
+                    <li><a href="swp.html" class="active">SWP</a></li>
+                    <li><a href="fd.html">FD</a></li>
+                    <li><a href="emi.html">EMI</a></li>
+                    <li><a href="taxcalculator.html">Tax Calculator</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="swp-calculator">
+                <h2>Systematic Withdrawal Plan (SWP) Calculator</h2>
+                <p class="intro">Calculate how long your investment will last with regular monthly withdrawals while earning potential returns.</p>
+                
+                <div class="form-group">
+                    <label for="initialInvestment">Initial Investment Amount (₹)</label>
+                    <input type="number" id="initialInvestment" placeholder="e.g. 1000000" min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="withdrawalAmount">Monthly Withdrawal Amount (₹)</label>
+                    <input type="number" id="withdrawalAmount" placeholder="e.g. 10000" min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="interestRate">Expected Annual Return Rate (%)</label>
+                    <input type="number" id="interestRate" placeholder="e.g. 8" min="0" step="0.01">
+                </div>
+                
+                <div class="form-group">
+                    <label for="investmentDuration">Investment Duration (Years)</label>
+                    <input type="number" id="investmentDuration" placeholder="e.g. 15" min="0">
+                </div>
+                
+                <div class="error" id="error"></div>
+                
+                <button class="btn" onclick="calculateSWP()">Calculate SWP</button>
+                
+                <div class="result-section" id="result" style="display: none;">
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <span class="result-label">Initial Investment:</span>
+                            <span class="result-value" id="result-initial"></span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Monthly Withdrawal:</span>
+                            <span class="result-value" id="result-withdrawal"></span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Annual Return Rate:</span>
+                            <span class="result-value" id="result-rate"></span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Investment Duration:</span>
+                            <span class="result-value" id="result-duration"></span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Total Withdrawals:</span>
+                            <span class="result-value" id="result-total-withdrawals"></span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Remaining Amount:</span>
+                            <span class="result-value" id="result-remaining"></span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Total Returns:</span>
+                            <span class="result-value" id="result-total-returns"></span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Wealth Gain:</span>
+                            <span class="result-value" id="result-profit"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="highlight">
+                        <p>With an initial investment of <strong id="highlight-initial"></strong>, you can withdraw <strong id="highlight-withdrawal"></strong> monthly for <strong id="highlight-years"></strong> years, leaving <strong id="highlight-remaining"></strong> remaining.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-about">
+                    <h3>About Finopedia</h3>
+                    <p>Finopedia helps you make better financial decisions with our suite of tools and expert guidance.</p>
+                </div>
+                <div class="footer-links">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="sip.html">SIP Calculator</a></li>
+                        <li><a href="swp.html">SWP Calculator</a></li>
+                        <li><a href="tax-calculator.html">Tax Calculator</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <h3>Contact Us</h3>
+                    <p><i class="fas fa-envelope"></i> Email: contact@finopedia.com</p>
+                    <p><i class="fas fa-phone"></i> Phone: (555) 123-4567</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Finopedia. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function calculateSWP() {
+            const initialInvestment = parseFloat(document.getElementById('initialInvestment').value);
+            const withdrawalAmount = parseFloat(document.getElementById('withdrawalAmount').value);
+            const interestRate = parseFloat(document.getElementById('interestRate').value);
+            const investmentDuration = parseFloat(document.getElementById('investmentDuration').value);
+            const errorElement = document.getElementById('error');
+            const resultElement = document.getElementById('result');
+
+            // Clear previous results and errors
+            errorElement.textContent = '';
+            resultElement.style.display = 'none';
+
+            // Input validation
+            if (isNaN(initialInvestment) || initialInvestment <= 0) {
+                errorElement.textContent = 'Please enter a valid initial investment amount.';
+                return;
+            }
+            if (isNaN(withdrawalAmount) || withdrawalAmount <= 0) {
+                errorElement.textContent = 'Please enter a valid monthly withdrawal amount.';
+                return;
+            }
+            if (isNaN(interestRate) || interestRate <= 0) {
+                errorElement.textContent = 'Please enter a valid expected annual return rate.';
+                return;
+            }
+            if (isNaN(investmentDuration) || investmentDuration <= 0) {
+                errorElement.textContent = 'Please enter a valid investment duration.';
+                return;
+            }
+
+            // Convert annual interest rate to monthly and percentage to decimal
+            const monthlyInterestRate = interestRate / 12 / 100;
+            const totalMonths = investmentDuration * 12;
+
+            let remainingAmount = initialInvestment;
+            let totalWithdrawals = 0;
+            let totalInterestEarned = 0;
+
+            // Calculate SWP
+            for (let i = 0; i < totalMonths; i++) {
+                if (remainingAmount <= 0) break;
+
+                // Calculate interest earned this month
+                const interestEarned = remainingAmount * monthlyInterestRate;
+                totalInterestEarned += interestEarned;
+
+                // Add interest to the remaining amount
+                remainingAmount += interestEarned;
+
+                // Subtract the withdrawal amount
+                const actualWithdrawal = Math.min(withdrawalAmount, remainingAmount);
+                remainingAmount -= actualWithdrawal;
+                totalWithdrawals += actualWithdrawal;
+            }
+
+            // Calculate total returns and profits
+            const totalReturns = totalWithdrawals + Math.max(0, remainingAmount);
+            const profit = totalReturns - initialInvestment;
+
+            // Format currency with Indian numbering system
+            const formatCurrency = (amount) => {
+                return '₹' + amount.toLocaleString('en-IN', {
+                    maximumFractionDigits: 0,
+                    minimumFractionDigits: 0
+                });
+            };
+
+            // Update results
+            document.getElementById('result-initial').textContent = formatCurrency(initialInvestment);
+            document.getElementById('result-withdrawal').textContent = formatCurrency(withdrawalAmount);
+            document.getElementById('result-rate').textContent = interestRate.toFixed(2) + '%';
+            document.getElementById('result-duration').textContent = investmentDuration + ' years';
+            document.getElementById('result-total-withdrawals').textContent = formatCurrency(totalWithdrawals);
+            document.getElementById('result-remaining').textContent = formatCurrency(Math.max(0, remainingAmount));
+            document.getElementById('result-total-returns').textContent = formatCurrency(totalReturns);
+            document.getElementById('result-profit').textContent = formatCurrency(profit);
+            
+            // Update highlight section
+            document.getElementById('highlight-initial').textContent = formatCurrency(initialInvestment);
+            document.getElementById('highlight-withdrawal').textContent = formatCurrency(withdrawalAmount);
+            document.getElementById('highlight-years').textContent = investmentDuration;
+            document.getElementById('highlight-remaining').textContent = formatCurrency(Math.max(0, remainingAmount));
+
+            // Show results
+            resultElement.style.display = 'block';
+            
+            // Scroll to results
+            resultElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Allow pressing Enter key to calculate
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input[type="number"]');
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        calculateSWP();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

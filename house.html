@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>House Affordability Checker</title>
+  <link rel="stylesheet" href="index.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* Navbar Styles */
+    header {
+      background-color: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 20px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #2c3e50;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 4px;
+      transition: all 0.3s ease;
+    }
+
+    nav a:hover {
+      background-color: #f0f0f0;
+    }
+
+    nav a.active {
+      color: #3498db;
+    }
+
+    @media (max-width: 768px) {
+      nav ul {
+        gap: 10px;
+      }
+      
+      nav a {
+        font-size: 0.9rem;
+        padding: 5px;
+      }
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f8f9fa;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    .main-content {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      font-size: 2.5rem;
+      margin-bottom: 30px;
+    }
+
+    .calculator-section {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+      margin-bottom: 30px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    input {
+      padding: 12px 20px;
+      font-size: 16px;
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 300px;
+      transition: all 0.3s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+
+    button {
+      background-color: #3498db;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    button:hover {
+      background-color: #2980b9;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.2);
+    }
+
+    .result {
+      margin-top: 30px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    .result strong {
+      color: #2c3e50;
+      font-size: 1.2rem;
+    }
+
+    footer {
+      background: white;
+      padding: 25px;
+      text-align: center;
+      font-size: 0.95rem;
+      color: #666;
+      border-top: 1px solid #e9ecef;
+      margin-top: 50px;
+    }
+
+    @media (max-width: 768px) {
+      .input-group {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      input, button {
+        width: 100%;
+        max-width: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="logo">Finopedia</div>
+      <nav>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="SIP.html">SIP</a></li>
+          <li><a href="swp.html">SWP</a></li>
+          <li><a href="fd.html">FD</a></li>
+          <li><a href="emi.html">EMI</a></li>
+          <li><a href="taxcalculator.html">Tax Calculator</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="main-content">
+    <h1>🏡 House Affordability Checker</h1>
+
+    <div class="calculator-section">
+      <div class="input-group">
+        <input type="number" id="salary" placeholder="Enter your monthly salary (₹)" />
+        <button onclick="checkHouseAffordability()">Check Affordability</button>
+      </div>
+
+      <div class="result" id="result"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Based on 9% interest, 20-year loan tenure, 20% down payment.</p>
+    <p>You can spend up to 30% of your monthly salary on EMI.</p>
+  </footer>
+
+  <script>
+    function calculateLoan(emi, rate, tenureYears) {
+      const r = rate / 12; // monthly interest
+      const n = tenureYears * 12; // months
+      return emi * (Math.pow(1 + r, n) - 1) / (r * Math.pow(1 + r, n));
+    }
+
+    function formatCurrency(amount) {
+      return "₹" + Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function checkHouseAffordability() {
+      const salary = parseFloat(document.getElementById('salary').value);
+      const result = document.getElementById('result');
+      result.textContent = "";
+
+      if (!salary || salary <= 0) {
+        result.textContent = "❌ Please enter a valid salary.";
+        result.style.color = "#e74c3c";
+        return;
+      }
+
+      const maxEMI = salary * 0.30;
+      const interestRate = 0.09; // 9%
+      const tenure = 20; // years
+
+      const loanAmount = calculateLoan(maxEMI, interestRate, tenure);
+      const downPayment = loanAmount * 0.25; // 20% of total = 25% of loan
+      const housePrice = loanAmount + downPayment;
+
+      result.innerHTML = `
+        ✅ You can afford a house worth <strong>${formatCurrency(housePrice)}</strong>.<br>
+        Estimated Loan: ${formatCurrency(loanAmount)}<br>
+        Down Payment (20%): ${formatCurrency(downPayment)}<br>
+        Max EMI you can afford: ${formatCurrency(maxEMI)}
+      `;
+      result.style.color = "#27ae60";
+    }
+  </script>
+</body>
+</html>
